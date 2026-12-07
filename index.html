@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>Wishera — Share Your Birthday &amp; Photo</title>
+    <style>
+      :root {
+        --bg: #FFF5F8;
+        --card: #FFFFFF;
+        --primary: #F45B93;
+        --primary-hover: #E0457F;
+        --secondary: #FFF0F5;
+        --text: #2D2040;
+        --muted: #7C6A90;
+        --border: #F2DCE6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        padding: 20px 14px 44px;
+      }
+      .container {
+        width: 100%;
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.3px;
+      }
+      .brand-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 17px;
+        background: var(--secondary);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+      }
+      .privacy-pill {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--secondary);
+        border: 1px solid var(--border);
+        padding: 5px 10px;
+        border-radius: 999px;
+      }
+      .hero {
+        background: var(--primary);
+        color: #FFFFFF;
+        border-radius: 22px;
+        padding: 20px 18px;
+        box-shadow: 0 8px 24px rgba(244, 91, 147, 0.28);
+      }
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+      .hero p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        opacity: 0.95;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        box-shadow: 0 4px 18px rgba(45, 32, 64, 0.05);
+      }
+      .photo-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .avatar-box {
+        width: 72px;
+        height: 72px;
+        border-radius: 36px;
+        background: var(--secondary);
+        border: 2px dashed var(--primary);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        font-size: 26px;
+      }
+      .avatar-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .photo-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .photo-btn {
+        background: var(--secondary);
+        color: var(--primary);
+        border: 1px solid rgba(244, 91, 147, 0.35);
+        border-radius: 14px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: left;
+      }
+      .photo-hint {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: #FFFBFD;
+        border-radius: 12px;
+        padding: 11px 12px;
+        font-size: 14px;
+        color: var(--text);
+        outline: none;
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--primary);
+      }
+      .field input:disabled {
+        background: #F7F2F5;
+        color: var(--muted);
+      }
+      .dob-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.2fr;
+        gap: 8px;
+      }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        cursor: pointer;
+        user-select: none;
+      }
+      .checkbox-row input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+        margin: 0;
+      }
+      .submit-btn {
+        background: var(--primary);
+        color: #FFFFFF;
+        border: 0;
+        border-radius: 28px;
+        padding: 14px 18px;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(244, 91, 147, 0.3);
+        transition: background 0.15s ease;
+      }
+      .submit-btn:hover {
+        background: var(--primary-hover);
+      }
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .error-box {
+        display: none;
+        background: #FFF1F2;
+        border: 1px solid #FDA4AF;
+        color: #9F1239;
+        border-radius: 14px;
+        padding: 11px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+      .error-box.visible {
+        display: block;
+      }
+      .thankyou-card {
+        display: none;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 28px 20px;
+        text-align: center;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 6px 22px rgba(45, 32, 64, 0.06);
+      }
+      .thankyou-card.visible {
+        display: flex;
+      }
+      .thankyou-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 32px;
+        background: var(--secondary);
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+      }
+      .thankyou-card h2 {
+        margin: 0;
+        font-size: 20px;
+        color: var(--text);
+      }
+      .thankyou-card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .footer {
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-badge">✨</span>
+          <span>Wishera</span>
+        </div>
+        <span class="privacy-pill">🔒 Private Reminder</span>
+      </div>
+
+      <section class="hero">
+        <h1 id="heroTitle">Your friend asked for your Birthday &amp; Photo 🎉</h1>
+        <p id="heroSubtitle">
+          It goes directly to their private Wishera reminder list — no app download or sign-up needed.
+        </p>
+      </section>
+
+      <form class="card" id="inviteForm">
+        <div class="photo-row">
+          <div class="avatar-box" id="avatarPreview">📷</div>
+          <div class="photo-actions">
+            <button type="button" class="photo-btn" id="pickPhotoBtn">
+              Choose Profile Photo / Selfie
+            </button>
+            <span class="photo-hint" id="photoHint">
+              Optional • Auto-resized to 200x200px privately in browser
+            </span>
+            <input type="file" id="photoInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nameInput">Full Name *</label>
+          <input
+            id="nameInput"
+            type="text"
+            required
+            maxlength="70"
+            autocomplete="name"
+            placeholder="e.g. Rahul Sharma"
+          />
+        </div>
+
+        <div class="field">
+          <label>Date of Birth *</label>
+          <div class="dob-grid">
+            <input id="dayInput" type="number" min="1" max="31" required placeholder="Day (DD)" />
+            <select id="monthInput" required>
+              <option value="">Month</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+            <input id="yearInput" type="number" min="1900" max="2026" placeholder="Year (YYYY)" />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="yearUnknownCheck" />
+            <span>Year Unknown</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="relationSelect">Relationship</label>
+          <select id="relationSelect">
+            <option value="Friend">Friend</option>
+            <option value="Best Friend">Best Friend</option>
+            <option value="Family">Family</option>
+            <option value="Colleague">Colleague</option>
+          </select>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          Send Birthday &amp; Photo ✨
+        </button>
+      </form>
+
+      <section class="thankyou-card" id="thankYouScreen">
+        <div class="thankyou-icon">🎉</div>
+        <h2>Thank You! Your birthday has been sent 🎉</h2>
+        <p id="thankYouDetail">
+          Your details were sent safely to your friend's private Wishera reminder list and will be
+          removed from the cloud automatically once synced.
+        </p>
+      </section>
+
+      <p class="footer">Wishera • Offline-First Birthday Reminder</p>
+    </main>
+
+    <script>
+      (function () {
+        var FIREBASE_PROJECT_ID = "shera-app-b4d16";
+        var FIREBASE_API_KEY = "AIzaSyBHfTgwiKCLu0cEVs1ueSv8hweCI_nPSnQ";
+
+        var params = new URLSearchParams(window.location.search);
+        var userCode = (params.get("code") || "").trim();
+        var fromName = (params.get("from") || "").trim();
+
+        if (fromName) {
+          document.getElementById("heroTitle").textContent =
+            fromName + " asked for your Birthday & Photo 🎉";
+          document.getElementById("heroSubtitle").textContent =
+            "This goes directly to " +
+            fromName +
+            "'s private Wishera reminder list — no app install required.";
+        }
+
+        var yearInput = document.getElementById("yearInput");
+        var yearUnknownCheck = document.getElementById("yearUnknownCheck");
+        yearUnknownCheck.addEventListener("change", function () {
+          yearInput.disabled = yearUnknownCheck.checked;
+          if (yearUnknownCheck.checked) {
+            yearInput.value = "";
+          }
+        });
+
+        // Client-side Canvas center-crop + compression to 200x200px JPEG (~20-30 KB Base64)
+        var photoBase64 = "";
+        var photoInput = document.getElementById("photoInput");
+        document.getElementById("pickPhotoBtn").addEventListener("click", function () {
+          photoInput.click();
+        });
+
+        function compressImageTo200px(img) {
+          var targetSize = 200;
+          var canvas = document.createElement("canvas");
+          canvas.width = targetSize;
+          canvas.height = targetSize;
+          var ctx = canvas.getContext("2d");
+
+          var minSide = Math.min(img.width, img.height);
+          var sx = (img.width - minSide) / 2;
+          var sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+          var quality = 0.8;
+          var dataUrl = canvas.toDataURL("image/jpeg", quality);
+          while (dataUrl.length > 40000 && quality > 0.35) {
+            quality -= 0.1;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          }
+          return dataUrl;
+        }
+
+        photoInput.addEventListener("change", function (event) {
+          var file = event.target.files && event.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (loadEvent) {
+            var img = new Image();
+            img.onload = function () {
+              photoBase64 = compressImageTo200px(img);
+              document.getElementById("avatarPreview").innerHTML =
+                '<img src="' + photoBase64 + '" alt="Selected profile" />';
+              var approxKb = Math.max(1, Math.round((photoBase64.length * 3) / 4 / 1024));
+              document.getElementById("photoHint").textContent =
+                "Compressed 200x200px JPEG (~" + approxKb + " KB)";
+            };
+            img.src = loadEvent.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        function showError(msg) {
+          var box = document.getElementById("errorBox");
+          box.textContent = msg;
+          box.classList.add("visible");
+        }
+
+        function clearError() {
+          var box = document.getElementById("errorBox");
+          box.textContent = "";
+          box.classList.remove("visible");
+        }
+
+        function pad2(n) {
+          return n < 10 ? "0" + n : String(n);
+        }
+
+        document.getElementById("inviteForm").addEventListener("submit", async function (event) {
+          event.preventDefault();
+          clearError();
+
+          if (!userCode) {
+            showError("Invalid invite link (missing ?code= parameter). Please request a new link from Wishera.");
+            return;
+          }
+
+          var name = document.getElementById("nameInput").value.trim();
+          var day = parseInt(document.getElementById("dayInput").value, 10);
+          var month = parseInt(document.getElementById("monthInput").value, 10);
+          var yearUnknown = Boolean(yearUnknownCheck.checked);
+          var yearRaw = yearUnknown ? "" : document.getElementById("yearInput").value.trim();
+          var yearNum = yearRaw ? parseInt(yearRaw, 10) : null;
+          var relation = document.getElementById("relationSelect").value || "Friend";
+
+          if (!name) {
+            showError("Please enter your full name.");
+            return;
+          }
+          if (isNaN(day) || day < 1 || day > 31 || isNaN(month) || month < 1 || month > 12) {
+            showError("Please enter a valid birth Day (1–31) and Month.");
+            return;
+          }
+
+          var maxYear = new Date().getFullYear();
+          if (!yearUnknown && yearRaw) {
+            if (isNaN(yearNum) || yearNum < 1900 || yearNum > maxYear) {
+              showError("Please enter a valid birth Year (1900–" + maxYear + ") or check Year Unknown.");
+              return;
+            }
+          } else if (!yearUnknown && !yearRaw) {
+            yearUnknown = true;
+          }
+
+          var dobString = yearUnknown
+            ? "--" + pad2(month) + "-" + pad2(day)
+            : String(yearNum) + "-" + pad2(month) + "-" + pad2(day);
+
+          var submitBtn = document.getElementById("submitBtn");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending…";
+
+          try {
+            var endpoint =
+              "https://firestore.googleapis.com/v1/projects/" +
+              encodeURIComponent(FIREBASE_PROJECT_ID) +
+              "/databases/(default)/documents/invites/" +
+              encodeURIComponent(userCode) +
+              "/entries?key=" +
+              encodeURIComponent(FIREBASE_API_KEY);
+
+            var payload = {
+              fields: {
+                name: { stringValue: name },
+                dob: { stringValue: dobString },
+                yearUnknown: { booleanValue: yearUnknown },
+                relation: { stringValue: relation },
+                photoBase64: { stringValue: photoBase64 || "" },
+                createdAt: { stringValue: new Date().toISOString() },
+              },
+            };
+
+            var response = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              var errBody = await response.text();
+              throw new Error("HTTP " + response.status + (errBody ? ": " + errBody : ""));
+            }
+
+            document.getElementById("inviteForm").style.display = "none";
+            document.getElementById("thankYouScreen").classList.add("visible");
+          } catch (err) {
+            showError(
+              "Could not send your birthday right now. Please check your internet connection and try again.",
+            );
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send Birthday & Photo ✨";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
